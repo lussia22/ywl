@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>情绪与睡眠综合自测平台 · 课堂教学与自我觉察工具</title>
+  <!-- 加载 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 配置 Tailwind 主题色与字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF9F6',
+            warmgray: '#F2EFE9',
+            sage: {
+              50: '#F2F7F5',
+              100: '#E0ECE8',
+              200: '#C2D9D1',
+              500: '#3D7A6E',
+              600: '#2E6157',
+              700: '#234B43',
+              800: '#1B3A34'
+            },
+            mist: {
+              50: '#F3F6F9',
+              100: '#E4ECF3',
+              500: '#4A7396',
+              600: '#395B78'
+            },
+            amberwarm: {
+              50: '#FDF8EE',
+              100: '#FAEDD4',
+              600: '#B8741E',
+              700: '#945B14'
+            },
+            rosegentle: {
+              50: '#FDF4F4',
+              100: '#FCE6E6',
+              600: '#C24646',
+              700: '#9E3434'
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 平滑滚动与细腻过渡 */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF9F6;
+      color: #263238;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn {
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .option-btn:active {
+      transform: scale(0.98);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-800">
+
+  <!-- 全局轻提示 Toast 容器（替代 alert） -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+  <!-- 顶部隐私保护与伦理声明横幅 -->
+  <header class="bg-sage-700 text-white shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-start sm:items-center gap-2">
+        <svg class="w-5 h-5 text-sage-200 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        <div>
+          <span class="font-semibold tracking-wide text-sage-100">本地运算 · 零数据上传承诺：</span>
+          <span class="text-white/90">所有计算均在您的设备浏览器本地完成，不收集、不存储、不上传任何个人作答记录。</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center self-start sm:self-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-800 text-sage-100 border border-sage-600 shrink-0">
+        仅作教学与自我觉察参考
+      </span>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 标题与课堂功能栏 -->
+    <section class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80 mb-6">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-medium mb-2.5 border border-sage-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>
+            大学生心理健康与睡眠节律课堂实验
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+            情绪与睡眠综合自测平台
+          </h1>
+          <p class="text-slate-600 text-sm mt-1.5 leading-relaxed">
+            涵盖 <strong>GAD-7（焦虑）</strong>、<strong>PHQ-9（抑郁）</strong> 与 <strong>ISI（失眠严重程度）</strong> 三个标准自评量表。请根据您<strong>过去两周</strong>的真实感受作答。量表分数仅反映近期状态筛查，<strong>不能替代临床医学诊断</strong>。
+          </p>
+        </div>
+
+        <!-- 教师演示与重置工具按钮 -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0 pt-1">
+          <button type="button" onclick="fillDemoData()" class="px-3 py-2 rounded-xl text-xs font-medium bg-mist-50 text-mist-600 hover:bg-mist-100 border border-mist-200/80 transition flex items-center gap-1.5" title="教师课堂演示专用：自动填充一组典型高唤醒入睡困难示例">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            填充示例数据
+          </button>
+          <button type="button" onclick="requestReset()" class="px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 text-slate-600 hover:bg-stone-200/80 border border-stone-200 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            清空重置
+          </button>
+        </div>
+      </div>
+
+      <!-- 总体作答进度条 -->
+      <div class="mt-5 pt-4 border-t border-stone-100">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>总体作答进度：<strong id="total-answered-text" class="text-sage-700">0 / 23</strong> 题</span>
+          <span id="unanswered-hint" class="text-amberwarm-600 font-medium">尚有 23 题未完成</span>
+        </div>
+        <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+          <div id="total-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 置顶分步导航标签页 -->
+    <nav aria-label="量表模块切换" class="sticky top-2 z-30 bg-cream/95 backdrop-blur-md py-2 mb-5 rounded-2xl border border-stone-200/80 shadow-sm px-2">
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+        <button type="button" id="tab-gad" onclick="switchTab('gad')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition bg-sage-600 text-white shadow-sm">
+          <span>1. 焦虑 GAD-7</span>
+          <span id="badge-gad" class="text-[11px] px-1.5 py-0.2 rounded-full bg-white/20 text-white">0/7</span>
+        </button>
+        <button type="button" id="tab-phq" onclick="switchTab('phq')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>2. 抑郁 PHQ-9</span>
+          <span id="badge-phq" class="text-[11px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600">0/9</span>
+        </button>
+        <button type="button" id="tab-isi" onclick="switchTab('isi')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>3. 睡眠 ISI</span>
+          <span id="badge-isi" class="text-[11px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600">0/7</span>
+        </button>
+        <button type="button" id="tab-result" onclick="switchTab('result')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>4. 综合报告</span>
+          <span id="badge-result" class="text-[11px] px-1.5 py-0.2 rounded-full bg-mist-100 text-mist-600">待生成</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 模块 1：GAD-7 -->
+    <section id="panel-gad" class="scale-panel animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">广泛性焦虑量表（GAD-7）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">在<strong>过去两周</strong>里，您有多少时间受到以下问题的困扰？</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 border border-sage-200/60">共 7 题 · 0~21 分</span>
+        </div>
+
+        <div id="gad-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between">
+          <span class="text-xs text-slate-400">完成本页后可点击下一步</span>
+          <button type="button" onclick="switchTab('phq')" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+            <span>下一步：抑郁评估 (PHQ-9)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 2：PHQ-9 -->
+    <section id="panel-phq" class="scale-panel hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">患者健康问卷抑郁量表（PHQ-9）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">在<strong>过去两周</strong>里，您有多少时间受到以下任何问题的困扰？</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-mist-50 text-mist-600 border border-mist-200/60">共 9 题 · 0~27 分</span>
+        </div>
+
+        <div id="phq-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="switchTab('gad')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">
+            上一步
+          </button>
+          <button type="button" onclick="switchTab('isi')" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+            <span>下一步：睡眠评估 (ISI)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 3：ISI -->
+    <section id="panel-isi" class="scale-panel hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">失眠严重程度指数（ISI）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">请评估您在<strong>过去两周</strong>内睡眠问题的严重程度与主观感受（每题 0~4 分）。</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amberwarm-50 text-amberwarm-700 border border-amberwarm-200/60">共 7 题 · 0~28 分</span>
+        </div>
+
+        <div id="isi-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="switchTab('phq')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">
+            上一步
+          </button>
+          <button type="button" onclick="generateAndShowResult()" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>生成综合评估报告</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 4：综合分析与 AI 提示词结果页 -->
+    <section id="panel-result" class="scale-panel hidden animate-fade-in space-y-6">
+
+      <!-- 未完成提醒横幅（动态显示） -->
+      <div id="incomplete-warning" class="hidden bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amberwarm-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <div class="flex-1">
+            <h3 class="text-sm font-bold text-amberwarm-700">提示：您还有部分题目未作答</h3>
+            <p id="incomplete-detail-text" class="text-xs sm:text-sm text-amberwarm-700/90 mt-1"></p>
+            <button type="button" onclick="jumpToFirstUnanswered()" class="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amberwarm-600 text-white text-xs font-medium hover:bg-amberwarm-700 transition">
+              立即跳转到未完成题目 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHQ-9 第9题特别安全关怀卡片（仅当第9题得分 >= 1 时显示） -->
+      <div id="safety-support-card" class="hidden bg-rosegentle-50 border-2 border-rosegentle-600/30 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-rosegentle-100 text-rosegentle-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-base sm:text-lg font-bold text-rosegentle-700">你并不孤单，专业的支持随时都在</h3>
+            <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+              我们注意到您在情绪自评第 9 题中选择了近期曾出现过“不如死掉或伤害自己”的念头。请先给自己一点温柔的接纳——产生这些念头往往意味着你正承受着超出负荷的压力或疲惫，而<strong>寻求帮助是保护自己最勇敢的方式</strong>。
+            </p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-white/90 rounded-xl p-3.5 border border-rosegentle-600/15">
+                <div class="font-bold text-slate-800">校内即时支持渠道</div>
+                <p class="text-slate-600 mt-1">请联系所在高校<strong>心理健康教育与咨询中心</strong>预约面谈，或告知信任的辅导员、导师与亲友陪伴。</p>
+              </div>
+              <div class="bg-white/90 rounded-xl p-3.5 border border-rosegentle-600/15">
+                <div class="font-bold text-slate-800">24 小时免费心理援助热线</div>
+                <ul class="text-slate-600 mt-1 space-y-0.5">
+                  <li>• 全国心理援助热线：<strong>12356</strong>（或当地 12320-5）</li>
+                  <li>• 北京心理危机研究与干预中心：<strong>800-810-1117</strong> / <strong>010-82951332</strong></li>
+                  <li>• 紧急医疗求助：<strong>120</strong> 或前往医院心理/精神科门诊</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大维度得分总览卡片 -->
+      <div id="score-cards-wrapper" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">三维情绪与睡眠状态筛查概览</h2>
+            <p class="text-xs text-slate-500 mt-0.5">生成时间：<span id="report-timestamp">--</span> · 本地计算未联网存储</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyTextSummary()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-medium transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              复制文本摘要
+            </button>
+            <button type="button" onclick="downloadResultCardImage()" class="px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-medium transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              导出本地结果卡片
+            </button>
+          </div>
+        </div>
+
+        <!-- 三个量表得分卡片网格 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- GAD-7 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">焦虑水平 · GAD-7</span>
+                <span id="gad-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-800">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="gad-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 21 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="gad-score-bar" class="h-full bg-sage-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="gad-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+
+          <!-- PHQ-9 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">抑郁情绪 · PHQ-9</span>
+                <span id="phq-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-mist-100 text-mist-600">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="phq-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 27 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="phq-score-bar" class="h-full bg-mist-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="phq-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+
+          <!-- ISI 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">失眠程度 · ISI</span>
+                <span id="isi-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-700">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="isi-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 28 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="isi-score-bar" class="h-full bg-amberwarm-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="isi-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 双向循环机制与组合模式解析 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">情绪与睡眠“双向循环”组合模式解析</h3>
+            <p class="text-xs text-slate-500">基于您当前的分值结构与高频困扰条目生成的模式观察</p>
+          </div>
+        </div>
+
+        <div id="pattern-analysis-box" class="bg-sage-50/70 border border-sage-200/70 rounded-xl p-4 sm:p-5 text-sm text-slate-700 leading-relaxed space-y-2.5">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- AI 辅助解读提示词生成器（去标识化） -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-mist-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-mist-600 mb-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              课堂 AI 协同工具 · 隐私去标识化设计
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">AI 辅助解读提示词生成器</h3>
+            <p class="text-xs text-slate-500 mt-0.5">已自动剥离姓名、学号等个人身份信息，仅保留分值区间与睡眠特征，可安全粘贴至任意 AI 对话框。</p>
+          </div>
+          <button type="button" onclick="copyAIPrompt()" class="px-4 py-2.5 rounded-xl bg-mist-600 hover:bg-mist-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            一键复制去问 AI
+          </button>
+        </div>
+
+        <div class="relative">
+          <textarea id="ai-prompt-output" rows="8" readonly class="w-full rounded-xl bg-mist-50/70 border border-mist-200 p-3.5 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none resize-y"></textarea>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          * 课堂使用提示：AI 生成的作息微建议仅供灵感参考，请结合自身课表与宿舍实际情况进行批判性删改；若量表提示中重度困扰，请优先寻求专业心理咨询或医疗支持。
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 页脚声明 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400 border-t border-stone-200/60 mt-4">
+    <p>情绪与睡眠综合自测平台 · 仅供高校课堂教学与自我觉察参考，不构成任何医学或临床心理诊断结论。</p>
+  </footer>
+
+  <!-- 隐藏 Canvas 用于导出本地结果图片 -->
+  <canvas id="export-canvas" class="hidden"></canvas>
+
+  <script>
+    // ==========================================
+    // 1. 标准量表数据结构定义
+    // ==========================================
+    const FREQUENCY_OPTIONS_4 = [
+      { score: 0, label: '0分 · 完全不会' },
+      { score: 1, label: '1分 · 好几天' },
+      { score: 2, label: '2分 · 一半以上的天数' },
+      { score: 3, label: '3分 · 几乎每天' }
+    ];
+
+    const GAD7_QUESTIONS = [
+      '1. 感觉紧张、焦虑或急切',
+      '2. 不能够停止或控制担忧',
+      '3. 对各种各样的事情担忧过多',
+      '4. 很难放松下来',
+      '5. 由于不安而无法静坐',
+      '6. 变得容易烦恼或急躁',
+      '7. 感到似乎将有可怕的事情发生而害怕'
+    ];
+
+    const PHQ9_QUESTIONS = [
+      '1. 做事时提不起劲或没有兴趣',
+      '2. 感到心情低落、沮丧或绝望',
+      '3. 入睡困难、睡不安稳或睡眠过多',
+      '4. 感觉疲倦或没有活力',
+      '5. 食欲不振或吃太多',
+      '6. 觉得自己很糟——或觉得自己很失败，或让自己或家人失望',
+      '7. 对事物专注有困难，例如阅读报纸或看电视时',
+      '8. 动作或说话速度缓慢到别人已经察觉？或正好相反——烦躁或坐立不安、动来动去的情况更胜于平常',
+      '9. 有不如死掉或用某种方式伤害自己的念头'
+    ];
+
+    const ISI_ITEMS = [
+      {
+        text: '1. 入睡困难（躺在床上难以入睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '2. 维持睡眠困难（夜间易醒或醒后难以再睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '3. 早醒（比预期时间过早醒来且无法再睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '4. 您对目前睡眠模式的满意度如何？',
+        options: ['0分 · 非常满意', '1分 · 满意', '2分 · 一般', '3分 · 不满意', '4分 · 非常不满意']
+      },
+      {
+        text: '5. 您认为别人能在多大程度上察觉到您的睡眠问题影响了您的生活质量？',
+        options: ['0分 · 完全没有察觉', '1分 · 稍微察觉', '2分 · 有些察觉', '3分 · 明显察觉', '4分 · 非常明显察觉']
+      },
+      {
+        text: '6. 您对目前的睡眠问题有多担心或苦恼？',
+        options: ['0分 · 完全不担心', '1分 · 稍微担心', '2分 · 有些担心', '3分 · 非常担心', '4分 · 极其担心']
+      },
+      {
+        text: '7. 您认为睡眠问题在多大程度上干扰了您的日间功能（如白天疲劳、注意力、情绪等）？',
+        options: ['0分 · 完全没有干扰', '1分 · 稍微干扰', '2分 · 有些干扰', '3分 · 明显干扰', '4分 · 极度干扰']
+      }
+    ];
+
+    // 状态存储（纯内存，刷新即清零，绝不写入 localStorage/cookie 或发送网络请求）
+    const state = {
+      gad: new Array(7).fill(null),
+      phq: new Array(9).fill(null),
+      isi: new Array(7).fill(null),
+      activeTab: 'gad',
+      resetPending: false,
+      resetTimer: null
+    };
+
+    // ==========================================
+    // 2. 初始化与题目渲染
+    // ==========================================
+    function init() {
+      renderStandardQuestions('gad', GAD7_QUESTIONS, FREQUENCY_OPTIONS_4);
+      renderStandardQuestions('phq', PHQ9_QUESTIONS, FREQUENCY_OPTIONS_4);
+      renderISIQuestions();
+      updateProgressUI();
+    }
+
+    function renderStandardQuestions(scaleKey, questions, options) {
+      const container = document.getElementById(`${scaleKey}-questions-container`);
+      container.innerHTML = questions.map((qText, qIdx) => {
+        const isSafetyItem = (scaleKey === 'phq' && qIdx === 8);
+        return `
+          <div id="${scaleKey}-q-${qIdx}" class="question-block p-4 rounded-xl border ${isSafetyItem ? 'border-amberwarm-200/80 bg-amberwarm-50/30' : 'border-stone-200/70 bg-cream/60'} transition">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${qText}</p>
+              <span id="${scaleKey}-status-${qIdx}" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0">未选</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${options.map(opt => `
+                <button type="button"
+                  onclick="selectOption('${scaleKey}', ${qIdx}, ${opt.score})"
+                  data-scale="${scaleKey}" data-q="${qIdx}" data-score="${opt.score}"
+                  class="option-btn text-left px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:border-sage-400 hover:bg-sage-50/60 text-xs sm:text-sm text-slate-700 font-medium flex items-center justify-between">
+                  <span>${opt.label}</span>
+                  <span class="check-dot w-2 h-2 rounded-full bg-transparent"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderISIQuestions() {
+      const container = document.getElementById('isi-questions-container');
+      container.innerHTML = ISI_ITEMS.map((item, qIdx) => {
+        return `
+          <div id="isi-q-${qIdx}" class="question-block p-4 rounded-xl border border-stone-200/70 bg-cream/60 transition">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${item.text}</p>
+              <span id="isi-status-${qIdx}" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0">未选</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              ${item.options.map((optLabel, score) => `
+                <button type="button"
+                  onclick="selectOption('isi', ${qIdx}, ${score})"
+                  data-scale="isi" data-q="${qIdx}" data-score="${score}"
+                  class="option-btn text-left px-3 py-2.5 rounded-xl border border-stone-200 bg-white hover:border-sage-400 hover:bg-sage-50/60 text-xs sm:text-sm text-slate-700 font-medium flex items-center justify-between">
+                  <span>${optLabel}</span>
+                  <span class="check-dot w-2 h-2 rounded-full bg-transparent"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 3. 交互逻辑：选择答案、切换标签、进度更新
+    // ==========================================
+    function selectOption(scaleKey, qIdx, score) {
+      state[scaleKey][qIdx] = score;
+
+      // 更新按钮高亮样式
+      const block = document.getElementById(`${scaleKey}-q-${qIdx}`);
+      block.classList.remove('ring-2', 'ring-amberwarm-500');
+      const buttons = block.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        const btnScore = Number(btn.getAttribute('data-score'));
+        const dot = btn.querySelector('.check-dot');
+        if (btnScore === score) {
+          btn.classList.remove('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-white');
+        } else {
+          btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      // 更新题目右上角状态徽章
+      const statusBadge = document.getElementById(`${scaleKey}-status-${qIdx}`);
+      statusBadge.textContent = `已选 ${score} 分`;
+      statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 shrink-0';
+
+      updateProgressUI();
+
+      // 如果当前已在结果页，实时刷新结果
+      if (state.activeTab === 'result') {
+        calculateAndRenderReport(false);
+      }
+    }
+
+    function updateProgressUI() {
+      const gadDone = state.gad.filter(v => v !== null).length;
+      const phqDone = state.phq.filter(v => v !== null).length;
+      const isiDone = state.isi.filter(v => v !== null).length;
+      const totalDone = gadDone + phqDone + isiDone;
+      const totalAll = 23;
+
+      document.getElementById('badge-gad').textContent = `${gadDone}/7`;
+      document.getElementById('badge-phq').textContent = `${phqDone}/9`;
+      document.getElementById('badge-isi').textContent = `${isiDone}/7`;
+
+      const badgeResult = document.getElementById('badge-result');
+      if (totalDone === totalAll) {
+        badgeResult.textContent = '已就绪';
+      } else if (totalDone > 0) {
+        badgeResult.textContent = '可预览';
+      } else {
+        badgeResult.textContent = '待生成';
+      }
+
+      document.getElementById('total-answered-text').textContent = `${totalDone} / ${totalAll}`;
+      const pct = Math.round((totalDone / totalAll) * 100);
+      document.getElementById('total-progress-bar').style.width = `${pct}%`;
+
+      const hintEl = document.getElementById('unanswered-hint');
+      if (totalDone === totalAll) {
+        hintEl.textContent = '全部 23 题已完成，可查看综合报告';
+        hintEl.className = 'text-sage-700 font-semibold';
+      } else {
+        hintEl.textContent = `尚有 ${totalAll - totalDone} 题未完成`;
+        hintEl.className = 'text-amberwarm-600 font-medium';
+      }
+    }
+
+    function switchTab(tabKey) {
+      state.activeTab = tabKey;
+
+      // 切换面板显示
+      document.querySelectorAll('.scale-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabKey}`).classList.remove('hidden');
+
+      // 切换 Tab 样式
+      const tabKeys = ['gad', 'phq', 'isi', 'result'];
+      tabKeys.forEach(k => {
+        const btn = document.getElementById(`tab-${k}`);
+        const badge = document.getElementById(`badge-${k}`);
+        if (k === tabKey) {
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-sage-600 text-white shadow-sm';
+          badge.className = 'text-[11px] px-1.5 py-0.2 rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:bg-stone-100';
+          badge.className = k === 'result'
+            ? 'text-[11px] px-1.5 py-0.2 rounded-full bg-mist-100 text-mist-600'
+            : 'text-[11px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600';
+        }
+      });
+
+      if (tabKey === 'result') {
+        calculateAndRenderReport(false);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function generateAndShowResult() {
+      switchTab('result');
+      calculateAndRenderReport(true);
+    }
+
+    // ==========================================
+    // 4. 计分规则、组合模式分析与 AI 提示词生成
+    // ==========================================
+    function getGADLevel(score) {
+      if (score <= 4) return { label: '无 / 极轻微焦虑', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', desc: '近期情绪整体平稳，偶有紧张属于正常适应性反应。' };
+      if (score <= 9) return { label: '轻度焦虑提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', desc: '存在一定程度的担忧或紧绷感，建议关注学业/生活压力源并练习放松。' };
+      if (score <= 14) return { label: '中度焦虑提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', desc: '持续担忧与难以放松已较明显，可能伴随入睡慢或注意力分散，建议主动调节或预约校内心理咨询。' };
+      return { label: '重度焦虑提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', desc: '焦虑负荷较高，可能显著影响日常学习与休息，强烈建议寻求学校心理中心或专业医生评估支持。' };
+    }
+
+    function getPHQLevel(score) {
+      if (score <= 4) return { label: '无 / 极轻微情绪低落', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', desc: '近期情绪活力良好，兴趣与精力基本维持在常态水平。' };
+      if (score <= 9) return { label: '轻度抑郁情绪提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', desc: '近期偶有提不起劲或疲惫感，可通过规律作息、适度运动与社交支持进行自我照护。' };
+      if (score <= 14) return { label: '中度抑郁情绪提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', desc: '情绪低落、精力下降或专注困难持续存在，建议与信任的师友交流并预约心理咨询。' };
+      if (score <= 19) return { label: '中重度抑郁情绪提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', desc: '情绪困扰较深，已对学习生活造成明显负担，建议尽快联系高校心理咨询中心或专业医疗机构。' };
+      return { label: '重度抑郁情绪提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', desc: '情绪负荷非常沉重，请务必寻求专业精神心理科医生与校内心理支持系统的及时帮助。' };
+    }
+
+    function getISILevel(score) {
+      if (score <= 7) return { label: '无临床显著失眠', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', desc: '睡眠节律与睡眠满意度整体良好，继续保持规律的起床与睡前习惯即可。' };
+      if (score <= 14) return { label: '阈下 / 轻度失眠提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', desc: '存在一定入睡延迟、易醒或日间困倦，通常通过固定起床时间与睡前降唤起即可明显改善。' };
+      if (score <= 21) return { label: '中度临床失眠提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', desc: '睡眠障碍已较明显干扰日间精力与情绪稳定性，建议结合睡眠卫生调整并咨询专业人员。' };
+      return { label: '重度临床失眠提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', desc: '严重失眠正在持续消耗身心恢复力，建议前往医院睡眠医学科或精神心理科进行规范评估。' };
+    }
+
+    function calculateAndRenderReport(showToastNotify) {
+      // 检查未完成题目
+      const missingDetails = [];
+      const gadMissing = state.gad.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+      const phqMissing = state.phq.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+      const isiMissing = state.isi.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+
+      if (gadMissing.length) missingDetails.push(`GAD-7 第 ${gadMissing.join('、')} 题`);
+      if (phqMissing.length) missingDetails.push(`PHQ-9 第 ${phqMissing.join('、')} 题`);
+      if (isiMissing.length) missingDetails.push(`ISI 第 ${isiMissing.join('、')} 题`);
+
+      const warningBox = document.getElementById('incomplete-warning');
+      if (missingDetails.length > 0) {
+        warningBox.classList.remove('hidden');
+        document.getElementById('incomplete-detail-text').textContent = `未完成题目将暂按 0 分计入当前预览：${missingDetails.join('；')}。建议补全后再查看完整评估。`;
+      } else {
+        warningBox.classList.add('hidden');
+      }
+
+      // 计算总分（未填按0计）
+      const gadScore = state.gad.reduce((sum, v) => sum + (v || 0), 0);
+      const phqScore = state.phq.reduce((sum, v) => sum + (v || 0), 0);
+      const isiScore = state.isi.reduce((sum, v) => sum + (v || 0), 0);
+
+      const gadInfo = getGADLevel(gadScore);
+      const phqInfo = getPHQLevel(phqScore);
+      const isiInfo = getISILevel(isiScore);
+
+      // 更新时间戳
+      const now = new Date();
+      document.getElementById('report-timestamp').textContent = now.toLocaleString('zh-CN', { hour12: false });
+
+      // 更新 GAD-7 UI
+      document.getElementById('gad-score-val').textContent = gadScore;
+      const gadBadge = document.getElementById('gad-level-badge');
+      gadBadge.textContent = gadInfo.label;
+      gadBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${gadInfo.color}`;
+      const gadBar = document.getElementById('gad-score-bar');
+      gadBar.style.width = `${Math.round((gadScore / 21) * 100)}%`;
+      gadBar.className = `h-full rounded-full transition-all duration-500 ${gadInfo.bar}`;
+      document.getElementById('gad-desc-text').textContent = gadInfo.desc;
+
+      // 更新 PHQ-9 UI
+      document.getElementById('phq-score-val').textContent = phqScore;
+      const phqBadge = document.getElementById('phq-level-badge');
+      phqBadge.textContent = phqInfo.label;
+      phqBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${phqInfo.color}`;
+      const phqBar = document.getElementById('phq-score-bar');
+      phqBar.style.width = `${Math.round((phqScore / 27) * 100)}%`;
+      phqBar.className = `h-full rounded-full transition-all duration-500 ${phqInfo.bar}`;
+      document.getElementById('phq-desc-text').textContent = phqInfo.desc;
+
+      // 更新 ISI UI
+      document.getElementById('isi-score-val').textContent = isiScore;
+      const isiBadge = document.getElementById('isi-level-badge');
+      isiBadge.textContent = isiInfo.label;
+      isiBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${isiInfo.color}`;
+      const isiBar = document.getElementById('isi-score-bar');
+      isiBar.style.width = `${Math.round((isiScore / 28) * 100)}%`;
+      isiBar.className = `h-full rounded-full transition-all duration-500 ${isiInfo.bar}`;
+      document.getElementById('isi-desc-text').textContent = isiInfo.desc;
+
+      // PHQ-9 第9题安全关怀检测（index 8）
+      const q9Score = state.phq[8] || 0;
+      const safetyCard = document.getElementById('safety-support-card');
+      if (q9Score >= 1) {
+        safetyCard.classList.remove('hidden');
+      } else {
+        safetyCard.classList.add('hidden');
+      }
+
+      // 组合模式与双向循环分析
+      const patterns = analyzeBidirectionalPattern(gadScore, phqScore, isiScore);
+      const patternBox = document.getElementById('pattern-analysis-box');
+      patternBox.innerHTML = patterns.html;
+
+      // 生成去标识化 AI 提示词
+      const promptText = buildDeidentifiedPrompt(gadScore, gadInfo.label, phqScore, phqInfo.label, isiScore, isiInfo.label, patterns.summaryTags);
+      document.getElementById('ai-prompt-output').value = promptText;
+
+      if (showToastNotify) {
+        showToast('已在本地完成三维量表评估与模式解析');
+      }
+    }
+
+    function analyzeBidirectionalPattern(gad, phq, isi) {
+      const onsetDiff = state.isi[0] || 0; // 入睡困难
+      const maintDiff = state.isi[1] || 0; // 维持困难
+      const earlyWake = state.isi[2] || 0; // 早醒
+      const sleepWorry = state.isi[5] || 0; // 对睡眠的担心
+      const dayImpact = state.isi[6] || 0; // 日间功能干扰
+
+      const insights = [];
+      const summaryTags = [];
+
+      // 1. 高焦虑 + 入睡困难（睡前认知高唤醒模式）
+      if (gad >= 5 && (onsetDiff >= 2 || sleepWorry >= 2)) {
+        insights.push(`<strong>【高唤醒与入睡延迟模式】</strong>：您的焦虑分值提示近期存在较明显的思虑紧绷，同时伴有入睡困难或对“睡不着”的担忧。心理学中这被称为<strong>“睡眠努力悖论”</strong>——越在床上焦虑地逼自己快睡，交感神经越兴奋，反而推迟入睡。`);
+        summaryTags.push('高唤醒伴入睡困难');
+      }
+
+      // 2. 情绪低落 + 早醒/维持困难/日间疲惫（精力消耗与节律失衡模式）
+      if (phq >= 5 && (earlyWake >= 2 || maintDiff >= 2 || dayImpact >= 2)) {
+        insights.push(`<strong>【情绪耗竭与睡眠连续性下降模式】</strong>：情绪低落、兴趣减退常与睡眠浅、早醒及白天精力不足相互交织。白天因疲惫减少户外光照与活动，又会进一步削弱晚间的睡眠驱动力（睡眠稳态）。`);
+        summaryTags.push('情绪低落伴早醒或日间疲惫');
+      }
+
+      // 3. 睡眠突出受损但日间情绪尚可（节律偏移预警模式）
+      if (isi >= 8 && gad < 5 && phq < 5) {
+        insights.push(`<strong>【单纯节律失调预警模式】</strong>：目前您的焦虑与抑郁情绪尚在平稳区间，但睡眠质量已出现明显波动（如熬夜、补觉导致的昼夜节律延迟）。睡眠不足会削弱前额叶对情绪的缓冲能力，及时微调起床时间可预防情绪滑坡。`);
+        summaryTags.push('节律波动主导且情绪尚稳');
+      }
+
+      // 4. 三者均平稳
+      if (gad <= 4 && phq <= 4 && isi <= 7) {
+        insights.push(`<strong>【稳态平衡模式】</strong>：您当前的情绪调节与睡眠节律处于良性循环中。建议继续保持规律的觉醒时间与适度日间活动，作为应对期末周或突发压力的“心理缓冲垫”。`);
+        summaryTags.push('情绪与睡眠整体平稳');
+      }
+
+      // 5. 若未命中以上特定组合，给出通用双向循环提示
+      if (insights.length === 0) {
+        insights.push(`<strong>【情绪-睡眠交互观察】</strong>：您的评估显示情绪波动与睡眠体验存在轻至中度交织。改善这一循环通常无需一次性解决所有烦恼，从“固定早晨起床时间”或“睡前 40 分钟远离电子屏幕与待办焦虑”切入，往往能带动情绪回稳。`);
+        summaryTags.push('轻中度情绪与睡眠交织');
+      }
+
+      // 补充高频睡眠维度特征
+      const sleepFeatures = [];
+      if (onsetDiff >= 2) sleepFeatures.push('入睡较慢');
+      if (maintDiff >= 2) sleepFeatures.push('夜间易醒');
+      if (earlyWake >= 2) sleepFeatures.push('早醒');
+      if (dayImpact >= 2) sleepFeatures.push('日间疲惫感明显');
+      if (sleepFeatures.length > 0) {
+        insights.push(`<p class="text-xs text-slate-600 pt-1 border-t border-sage-200/60">当前睡眠量表中较突出的具体表现：<strong>${sleepFeatures.join('、')}</strong>。</p>`);
+      }
+
+      return {
+        html: insights.map(item => `<p>${item}</p>`).join(''),
+        summaryTags: summaryTags.concat(sleepFeatures)
+      };
+    }
+
+    function buildDeidentifiedPrompt(gadScore, gadLabel, phqScore, phqLabel, isiScore, isiLabel, tags) {
+      const featureLine = tags.length > 0 ? tags.join('、') : '无明显单项突出困扰';
+      return `你好，我正在参与大学心理健康与睡眠节律课程的自我觉察练习。以下是我刚刚完成的去标识化标准自评量表结果（仅作自我管理参考，非临床诊断）：
+
+1. 焦虑自评（GAD-7）：${gadScore}/21 分（${gadLabel}）
+2. 抑郁自评（PHQ-9）：${phqScore}/27 分（${phqLabel}）
+3. 失眠严重程度（ISI）：${isiScore}/28 分（${isiLabel}）
+4. 主要特征标签：${featureLine}
+
+请你以“科学、温和且尊重大学生真实生活节奏（如宿舍作息、课业与考试压力）”的睡眠与情绪健康教练视角，帮我完成以下三件事：
+① 用通俗语言解释我当前分值结构下“情绪与睡眠之间可能的双向影响机制”；
+② 给我设计一套低阻力、可落地的【7天作息与晚间降唤起微调整清单】（每天只需 1~2 个具体微动作，避免空泛说教）；
+③ 提醒我在自我调节时需要注意的边界，以及什么情况下应该主动寻求学校心理咨询中心或专业医生的支持。`;
+    }
+
+    // ==========================================
+    // 5. 课堂辅助功能：填充示例、重置、跳转、复制与导出
+    // ==========================================
+    function fillDemoData() {
+      // 模拟一位“期末周高唤醒+入睡困难+轻度情绪疲惫”的大学生示例（第9题保持为0以演示常规课堂场景）
+      const demoGad = [2, 2, 1, 2, 1, 1, 1]; // 10分 中度焦虑
+      const demoPhq = [1, 1, 2, 2, 0, 1, 1, 0, 0]; // 8分 轻度抑郁情绪
+      const demoIsi = [3, 1, 1, 3, 1, 3, 2]; // 14分 阈下/轻度失眠
+
+      demoGad.forEach((s, i) => selectOption('gad', i, s));
+      demoPhq.forEach((s, i) => selectOption('phq', i, s));
+      demoIsi.forEach((s, i) => selectOption('isi', i, s));
+
+      showToast('已填充课堂演示示例数据（无个人隐私关联）');
+    }
+
+    function requestReset() {
+      if (!state.resetPending) {
+        state.resetPending = true;
+        showToast('再次点击“清空重置”确认清除当前所有作答记录');
+        clearTimeout(state.resetTimer);
+        state.resetTimer = setTimeout(() => {
+          state.resetPending = false;
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(state.resetTimer);
+      state.resetPending = false;
+
+      state.gad.fill(null);
+      state.phq.fill(null);
+      state.isi.fill(null);
+
+      // 重置所有选项按钮样式
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+        btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+        const dot = btn.querySelector('.check-dot');
+        if (dot) {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      // 重置题目状态徽章
+      ['gad', 'phq', 'isi'].forEach(scaleKey => {
+        state[scaleKey].forEach((_, idx) => {
+          const badge = document.getElementById(`${scaleKey}-status-${idx}`);
+          if (badge) {
+            badge.textContent = '未选';
+            badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0';
+          }
+        });
+      });
+
+      updateProgressUI();
+      switchTab('gad');
+      showToast('已清空全部本地作答数据');
+    }
+
+    function jumpToFirstUnanswered() {
+      const scales = ['gad', 'phq', 'isi'];
+      for (const s of scales) {
+        const idx = state[s].findIndex(v => v === null);
+        if (idx !== -1) {
+          switchTab(s);
+          setTimeout(() => {
+            const el = document.getElementById(`${s}-q-${idx}`);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el.classList.add('ring-2', 'ring-amberwarm-500');
+            }
+          }, 120);
+          return;
+        }
+      }
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('复制失败，请手动长按文本框全选复制');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyAIPrompt() {
+      const promptVal = document.getElementById('ai-prompt-output').value;
+      copyTextToClipboard(promptVal, '已复制去标识化 AI 提示词，可直接粘贴提问');
+    }
+
+    function copyTextSummary() {
+      const gadScore = state.gad.reduce((s, v) => s + (v || 0), 0);
+      const phqScore = state.phq.reduce((s, v) => s + (v || 0), 0);
+      const isiScore = state.isi.reduce((s, v) => s + (v || 0), 0);
+      const summary = [
+        `【情绪与睡眠综合自测摘要（本地计算）】`,
+        `测评时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`,
+        `• 焦虑量表 GAD-7：${gadScore}/21 分（${getGADLevel(gadScore).label}）`,
+        `• 抑郁量表 PHQ-9：${phqScore}/27 分（${getPHQLevel(phqScore).label}）`,
+        `• 失眠指数 ISI：${isiScore}/28 分（${getISILevel(isiScore).label}）`,
+        `注：本结果仅作高校课堂教学与自我觉察参考，不构成临床诊断。`
+      ].join('\n');
+      copyTextToClipboard(summary, '已复制结果文本摘要至剪贴板');
+    }
+
+    // 纯本地 Canvas 绘制导出结果卡片（无外部网络依赖）
+    function downloadResultCardImage() {
+      try {
+        const gadScore = state.gad.reduce((s, v) => s + (v || 0), 0);
+        const phqScore = state.phq.reduce((s, v) => s + (v || 0), 0);
+        const isiScore = state.isi.reduce((s, v) => s + (v || 0), 0);
+
+        const gadInfo = getGADLevel(gadScore);
+        const phqInfo = getPHQLevel(phqScore);
+        const isiInfo = getISILevel(isiScore);
+
+        const canvas = document.getElementById('export-canvas');
+        const ctx = canvas.getContext('2d');
+        const width = 900;
+        const height = 560;
+        canvas.width = width;
+        canvas.height = height;
+
+        // 背景
+        ctx.fillStyle = '#FAF9F6';
+        ctx.fillRect(0, 0, width, height);
+
+        // 顶部深青绿条
+        ctx.fillStyle = '#2E6157';
+        ctx.fillRect(0, 0, width, 86);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('情绪与睡眠综合自测结果卡片', 44, 48);
+
+        ctx.fillStyle = '#C2D9D1';
+        ctx.font = '14px sans-serif';
+        ctx.fillText(`本地运算 · 零数据上传   |   生成时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`, 44, 72);
+
+        // 绘制三个维度卡片
+        const cards = [
+          { title: '焦虑自评 (GAD-7)', score: `${gadScore} / 21 分`, ratio: gadScore / 21, level: gadInfo.label, color: '#3D7A6E' },
+          { title: '抑郁自评 (PHQ-9)', score: `${phqScore} / 27 分`, ratio: phqScore / 27, level: phqInfo.label, color: '#4A7396' },
+          { title: '失眠指数 (ISI)', score: `${isiScore} / 28 分`, ratio: isiScore / 28, level: isiInfo.label, color: '#B8741E' }
+        ];
+
+        cards.forEach((c, idx) => {
+          const x = 44 + idx * 276;
+          const y = 122;
+          const w = 256;
+          const h = 250;
+
+          // 卡片白底
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#E5E2DC';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // 标题
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(c.title, x + 22, y + 40);
+
+          // 分数
+          ctx.fillStyle = '#1E293B';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText(c.score, x + 22, y + 95);
+
+          // 进度条背景
+          ctx.fillStyle = '#E2E8F0';
+          ctx.beginPath();
+          ctx.roundRect(x + 22, y + 120, w - 44, 12, 6);
+          ctx.fill();
+
+          // 进度条前景
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.roundRect(x + 22, y + 120, Math.max(8, (w - 44) * c.ratio), 12, 6);
+          ctx.fill();
+
+          // 分级标签
+          ctx.fillStyle = c.color;
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(c.level, x + 22, y + 175);
+        });
+
+        // 底部伦理声明
+        ctx.fillStyle = '#F2EFE9';
+        ctx.beginPath();
+        ctx.roundRect(44, 405, width - 88, 105, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('自我觉察与安全边界提示：', 66, 438);
+        ctx.fillStyle = '#475569';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('1. 本自测结果仅反映过去两周的主观状态筛查，供高校课程学习与作息自我管理参考，不能替代临床诊断。', 66, 466);
+        ctx.fillText('2. 若持续感到情绪低落、失眠困扰或出现自我伤害念头，请及时联系高校心理咨询中心或拨打全国心理援助热线 12356。', 66, 490);
+
+        const link = document.createElement('a');
+        link.download = `情绪与睡眠自测卡片_${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('已生成并保存本地结果图片卡片');
+      } catch (e) {
+        showToast('当前浏览器环境不支持图片下载，建议使用“复制文本摘要”或系统截图');
+      }
+    }
+
+    // 自定义柔和 Toast 提示框
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-slate-800/95 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 animate-fade-in text-center';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // 启动初始化
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
